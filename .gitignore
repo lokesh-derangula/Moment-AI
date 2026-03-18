@@ -9,18 +9,20 @@ venv/
 ENV/
 env.bak/
 venv.bak/
+.mypy_cache/
 
 # Data and Binaries
 *.bin
-*.json
+faiss_metadata.json
 *.exe
 *.dll
 
-# IDEs
+# IDE and Temp
 .vscode/
 .idea/
 *.swp
 *.suo
+pyright_output.txt
 
 # OS
 .DS_Store

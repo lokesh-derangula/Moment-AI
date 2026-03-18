@@ -1,10 +1,15 @@
 from contextlib import asynccontextmanager
 from typing import Optional
+from pathlib import Path
 from fastapi import FastAPI, HTTPException  # type: ignore
 from fastapi.middleware.cors import CORSMiddleware  # type: ignore
+from fastapi.staticfiles import StaticFiles  # type: ignore
+from fastapi.responses import FileResponse  # type: ignore
 from pydantic import BaseModel  # type: ignore
 import app.services as services  # type: ignore
 import app.database as db  # type: ignore
+
+FRONTEND_DIR = Path(__file__).resolve().parent.parent.parent / "frontend"
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -98,3 +103,12 @@ async def search_moments(req: SearchRequest):
         })
 
     return {"results": formatted_results}
+
+
+# ── Serve frontend ──
+@app.get("/")
+async def serve_root():
+    return FileResponse(FRONTEND_DIR / "index.html")
+
+# Mount static frontend assets AFTER API routes so /api/* takes priority
+app.mount("/", StaticFiles(directory=str(FRONTEND_DIR)), name="frontend")
