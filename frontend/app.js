@@ -19,33 +19,6 @@ const el = {
     nowPlayingText:    document.getElementById('now-playing-text'),
 };
 
-let player;
-let playerReady = false;
-
-// 1. YouTube IFrame API callback
-window.onYouTubeIframeAPIReady = function() {
-    player = new YT.Player('youtube-player', {
-        height: '100%',
-        width: '100%',
-        playerVars: {
-            'autoplay': 1,
-            'playsinline': 1,
-            'rel': 0,
-            'modestbranding': 1,
-            'origin': window.location.origin
-        },
-        events: {
-            'onReady': () => { playerReady = true; },
-            'onError': (e) => {
-                // Any error (100, 101, 150, 153, playback issues) should trigger the fallback UI
-                console.error('YT API Error:', e.data);
-                el.playerWrapper.classList.add('hidden');
-                el.embedError.classList.remove('hidden');
-            }
-        }
-    });
-};
-
 // ── Loading state for buttons ──
 function showLoading(btn, text) {
     const orig = btn.innerHTML;
@@ -224,19 +197,17 @@ function renderResults(results) {
 //  PLAY VIDEO
 // ────────────────────────────
 function playAt(videoId, startTime, timestamp, text) {
-    el.embedError.classList.add('hidden');
+    // Hide placeholder, show player
     el.playerPlaceholder.classList.add('hidden');
     el.playerWrapper.classList.remove('hidden');
 
-    if (playerReady && player.loadVideoById) {
-        player.loadVideoById({
-            videoId: videoId,
-            startSeconds: Math.floor(startTime)
-        });
-    }
+    // Set iframe src to YouTube embed URL with autoplay and start time
+    const src = `https://www.youtube.com/embed/${videoId}?start=${Math.floor(startTime)}&autoplay=1&rel=0&modestbranding=1`;
+    el.player.src = src;
 
-    // Always update fallback link in case embedding fails
+    // Show the "Open on YouTube" convenience link
     el.ytFallbackLink.href = `https://www.youtube.com/watch?v=${videoId}&t=${Math.floor(startTime)}s`;
+    el.embedError.classList.remove('hidden');
 
     // Show now-playing bar
     el.nowPlayingText.textContent = `${timestamp} — ${text?.slice(0, 60)}${text?.length > 60 ? '…' : ''}`;
