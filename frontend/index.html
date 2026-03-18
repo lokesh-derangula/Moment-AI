@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MomentAI — Video Moment Search</title>
+    <meta name="description" content="Find exact moments inside any YouTube video using semantic AI search.">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Animated canvas background -->
+    <canvas id="bg-canvas"></canvas>
+    <div class="noise"></div>
+
+    <!-- ── TOP NAV ── -->
+    <nav class="topnav">
+        <div class="nav-brand">
+            <div class="brand-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                    <polygon points="5 3 19 12 5 21 5 3" fill="currentColor" opacity="0.9"/>
+                </svg>
+            </div>
+            <span class="brand-name">Moment<em>AI</em></span>
+        </div>
+        <div class="nav-badge">
+            <span class="badge-dot"></span>
+            FAISS + Whisper
+        </div>
+    </nav>
+
+    <!-- ── HERO ── -->
+    <section class="hero">
+        <p class="hero-eyebrow">
+            <span class="chip">AI-Powered</span>
+            Semantic Video Search
+        </p>
+        <h1>Find any <span class="gradient-text">moment</span><br>inside any video.</h1>
+        <p class="hero-sub">Paste a YouTube link · Ask about any concept · Jump to the exact timestamp</p>
+    </section>
+
+    <!-- ── WORKSPACE ── -->
+    <div class="workspace">
+
+        <!-- LEFT PANEL: Controls + Results -->
+        <div class="left-panel">
+
+            <!-- Step Cards -->
+            <div class="step-cards">
+
+                <!-- Step 1: Index -->
+                <div class="step-card" id="card-index">
+                    <div class="step-card-header">
+                        <div class="step-tag">
+                            <span class="step-num">01</span>
+                            <span class="step-label">Index Video</span>
+                        </div>
+                        <div class="step-status-chip" id="index-chip"></div>
+                    </div>
+                    <div class="input-group">
+                        <div class="input-field-wrap">
+                            <svg class="field-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M22.54 6.42a2.78 2.78 0 0 0-1.95-1.95C18.88 4 12 4 12 4s-6.88 0-8.59.47A2.78 2.78 0 0 0 1.46 6.42 29 29 0 0 0 1 12a29 29 0 0 0 .46 5.58 2.78 2.78 0 0 0 1.95 1.95C5.12 20 12 20 12 20s6.88 0 8.59-.47a2.78 2.78 0 0 0 1.95-1.95A29 29 0 0 0 23 12a29 29 0 0 0-.46-5.58z"/>
+                                <polygon points="9.75 15.02 15.5 12 9.75 8.98 9.75 15.02" fill="currentColor" stroke="none"/>
+                            </svg>
+                            <input type="text" id="video-url" placeholder="https://youtube.com/watch?v=..." autocomplete="off">
+                        </div>
+                        <button id="index-btn" class="btn btn-primary">
+                            <span class="btn-text">Index</span>
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                        </button>
+                    </div>
+                    <div id="index-status" class="status-line"></div>
+                </div>
+
+                <!-- Step 2: Search -->
+                <div class="step-card" id="card-search">
+                    <div class="step-card-header">
+                        <div class="step-tag">
+                            <span class="step-num">02</span>
+                            <span class="step-label">Search Concepts</span>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <div class="input-field-wrap">
+                            <svg class="field-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                            <input type="text" id="search-query" placeholder='e.g. "gradient descent explained"' autocomplete="off">
+                        </div>
+                        <button id="search-btn" class="btn btn-search">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                            <span class="btn-text">Search</span>
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Results Area -->
+            <div class="results-area">
+                <div class="results-header">
+                    <h2 class="results-title">Results</h2>
+                    <span id="results-count" class="results-count-badge"></span>
+                </div>
+                <div id="results-container" class="results-list">
+                    <div class="empty-state">
+                        <div class="empty-icon">
+                            <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                        </div>
+                        <p class="empty-title">No results yet</p>
+                        <p class="empty-hint">Index a video, then search for any topic or concept.</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- RIGHT PANEL: Video Player -->
+        <div class="right-panel">
+            <div class="player-section">
+                <div class="player-label">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3" fill="currentColor" opacity="0.6"/></svg>
+                    Preview
+                </div>
+                <div class="player-frame">
+                    <div id="player-placeholder" class="player-placeholder">
+                        <div class="placeholder-pulse">
+                            <svg width="52" height="52" viewBox="0 0 24 24" fill="none"><polygon points="5 3 19 12 5 21 5 3" fill="currentColor" opacity="0.12" stroke="currentColor" stroke-width="1"/></svg>
+                        </div>
+                        <p>Click a result to<br>play the moment</p>
+                    </div>
+                    <!-- YouTube IFrame API target -->
+                    <div id="player-wrapper" class="player-wrapper hidden">
+                        <div id="youtube-player"></div>
+                    </div>
+                    <!-- Fallback shown when embedding is blocked -->
+                    <div id="embed-error" class="embed-error hidden">
+                        <div class="embed-error-icon">
+                            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                        </div>
+                        <p class="embed-error-title">Embedding disabled</p>
+                        <p class="embed-error-hint">This video can't be played here.<br>Open it directly on YouTube.</p>
+                        <a id="yt-fallback-link" href="#" target="_blank" rel="noopener" class="btn-yt-open">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.95-1.95C18.88 4 12 4 12 4s-6.88 0-8.59.47A2.78 2.78 0 0 0 1.46 6.42 29 29 0 0 0 1 12a29 29 0 0 0 .46 5.58 2.78 2.78 0 0 0 1.95 1.95C5.12 20 12 20 12 20s6.88 0 8.59-.47a2.78 2.78 0 0 0 1.95-1.95A29 29 0 0 0 23 12a29 29 0 0 0-.46-5.58z"/><polygon points="9.75 15.02 15.5 12 9.75 8.98 9.75 15.02" fill="white"/></svg>
+                            Watch on YouTube
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Currently Playing Info -->
+                <div id="now-playing" class="now-playing hidden">
+                    <div class="now-playing-dot"></div>
+                    <span id="now-playing-text">Playing moment</span>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- YouTube IFrame API -->
+    <script src="https://www.youtube.com/iframe_api"></script>
+    <script src="app.js"></script>
+    <script>
+        // ── Animated mesh gradient canvas ──
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+        let W, H, orbs;
+
+        function resize() {
+            W = canvas.width = window.innerWidth;
+            H = canvas.height = window.innerHeight;
+        }
+
+        function initOrbs() {
+            orbs = [
+                { x: W * 0.1,  y: H * 0.1,  r: 500, color: '#a78bfa', vx: 0.12, vy: 0.08 },
+                { x: W * 0.85, y: H * 0.2,  r: 400, color: '#7c3aed', vx: -0.10, vy: 0.12 },
+                { x: W * 0.6,  y: H * 0.8,  r: 380, color: '#c4b5fd', vx: 0.07, vy: -0.10 },
+                { x: W * 0.15, y: H * 0.85, r: 320, color: '#8b5cf6', vx: 0.11, vy: -0.07 },
+            ];
+        }
+
+        function draw() {
+            ctx.clearRect(0, 0, W, H);
+            ctx.fillStyle = '#1e1447';
+            ctx.fillRect(0, 0, W, H);
+            orbs.forEach(o => {
+                const g = ctx.createRadialGradient(o.x, o.y, 0, o.x, o.y, o.r);
+                g.addColorStop(0, o.color + '22');
+                g.addColorStop(1, 'transparent');
+                ctx.fillStyle = g;
+                ctx.beginPath();
+                ctx.arc(o.x, o.y, o.r, 0, Math.PI * 2);
+                ctx.fill();
+                o.x += o.vx; o.y += o.vy;
+                if (o.x < -o.r || o.x > W + o.r) o.vx *= -1;
+                if (o.y < -o.r || o.y > H + o.r) o.vy *= -1;
+            });
+            requestAnimationFrame(draw);
+        }
+
+        window.addEventListener('resize', () => { resize(); initOrbs(); });
+        resize(); initOrbs(); draw();
+    </script>
+</body>
+</html>
